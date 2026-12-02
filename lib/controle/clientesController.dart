@@ -1,3 +1,4 @@
+import 'package:agendacliente/controle/agendaController.dart';
 import 'package:agendacliente/modelo/classes/clientes.dart';
 import 'package:agendacliente/modelo/local_storage_service.dart';
 
@@ -66,6 +67,7 @@ class Clientescontroller {
       List<Cliente> listaCliente = await LocalStorageService.carregarClientes();
 
       listaCliente.removeWhere((element) => element.id == id);
+      await Agendacontroller.escutadorDeApagadores(id, null);
 
       await LocalStorageService.salvarClientes(listaCliente);
       return true;

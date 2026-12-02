@@ -20,6 +20,17 @@ class LocalStorageService {
   static const String LISTA_CLIENTES = 'lista_clientes';
   static const String LISTA_AGENDAMENTO = 'lista_agendamento';
 
+  static Future<bool> clearAll() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      bool resultado = await prefs.clear();
+      return resultado;
+    } catch (e) {
+      print(e);
+      return false;
+    }
+  }
+
   //===Recurso do usuario==========================================================================
   static Future<void> salvarUsuario(User usuario) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -34,19 +45,6 @@ class LocalStorageService {
     if (usuariosJson == null) return null;
 
     return User.fromMap(json.decode(usuariosJson));
-  }
-
-  //========================================================================================
-
-  static Future<bool> apagarUsuario() async {
-    try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.remove(LISTA_USERS);
-      return true;
-    } catch (e) {
-      print(e);
-      return false;
-    }
   }
 
   //===Recurso da password==========================================================================

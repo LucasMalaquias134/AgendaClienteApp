@@ -5,7 +5,7 @@ class Agendamento {
   final DateTime dia;
   final int servicoID;
   final int clienteID;
-  final int? desconto;
+  final double? desconto;
 
   Agendamento({
     required this.id,
@@ -18,7 +18,7 @@ class Agendamento {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'dia': dia,
+      'dia': dia.toIso8601String(),
       'servicoID': servicoID,
       'clienteID': clienteID,
       'desconto': desconto,
@@ -28,10 +28,10 @@ class Agendamento {
   factory Agendamento.fromMap(Map<String, dynamic> map) {
     return Agendamento(
       id: map['id'] ?? 0,
-      dia: map['dia'] ?? DateTime.now(),
+      dia: map['dia'] != null ? DateTime.parse(map['dia']) : DateTime.now(),
       servicoID: map['servicoID'],
       clienteID: map['clienteID'] ?? 0,
-      desconto: map['desconto'] ?? 0,
+      desconto: map['desconto'],
     );
   }
 

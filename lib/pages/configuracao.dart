@@ -237,6 +237,16 @@ class _ConfiguracaoState extends State<Configuracao> {
                                         case '2':
                                           apagaFoto(context);
                                           break;
+                                        case '3':
+                                          //Tem que apagar isso e la no LocaLStorageService tambem------------------------------------------------------------------------------------------------------------------------------------
+                                          bool resultado =
+                                              await LocalStorageService.clearAll();
+                                          if (resultado) {
+                                            print('Deu certo');
+                                          } else {
+                                            print('Deu Errado');
+                                          }
+                                          break;
                                       }
                                     },
                                     itemBuilder: (BuildContext context) =>
@@ -258,6 +268,23 @@ class _ConfiguracaoState extends State<Configuracao> {
                                               ),
                                               title: Text(
                                                 'Excluir Foto',
+                                                style: TextStyle(
+                                                  color: Colors.red,
+                                                ),
+                                              ),
+                                              contentPadding: EdgeInsets.zero,
+                                            ),
+                                          ),
+                                          PopupMenuDivider(),
+                                          PopupMenuItem<String>(
+                                            value: '3',
+                                            child: ListTile(
+                                              leading: Icon(
+                                                Icons.delete,
+                                                color: Colors.red,
+                                              ),
+                                              title: Text(
+                                                'ClearAll',
                                                 style: TextStyle(
                                                   color: Colors.red,
                                                 ),

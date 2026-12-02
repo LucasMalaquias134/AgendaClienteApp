@@ -56,16 +56,40 @@ class _ClientespageState extends State<Clientespage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Deseja apagar?'),
+          backgroundColor: (PrefsService.instance.cor == 1)
+              ? Color.fromARGB(255, 36, 23, 76)
+              : Colors.white,
+          title: Text(
+            'Deseja apagar?',
+            style: TextStyle(
+              color: (PrefsService.instance.cor == 1)
+                  ? Colors.white
+                  : Colors.black,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           content: Text(
             'Realmente deseja apagar o(a) cliente ${clientes[indice].nome} ?',
+            style: TextStyle(
+              color: (PrefsService.instance.cor == 1)
+                  ? Colors.white
+                  : Colors.black,
+              fontSize: 16,
+            ),
           ),
           actions: <Widget>[
             TextButton(
+              style: FilledButton.styleFrom(
+                foregroundColor: Color.fromARGB(255, 0, 106, 245),
+              ),
               onPressed: () => Navigator.of(context).pop(false),
               child: Text('Não'),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Color.fromARGB(255, 0, 106, 245),
+                foregroundColor: Colors.white,
+              ),
               onPressed: () => Navigator.of(context).pop(true),
               child: Text('Sim'),
             ),
@@ -181,13 +205,15 @@ class _ClientespageState extends State<Clientespage> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Text(
-                                      cliente.nome,
-                                      style: TextStyle(
-                                        color: cores['corDeTexto'],
+                                    Expanded(
+                                      child: Text(
+                                        cliente.nome,
+                                        style: TextStyle(
+                                          color: cores['corDeTexto'],
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
                                     ),
-                                    Spacer(),
                                     Icon(
                                       Icons.edit,
                                       color: cores['corDeTexto'],
