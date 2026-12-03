@@ -143,14 +143,40 @@ class _ConfiguracaoState extends State<Configuracao> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Editar Foto'),
-          content: Text('Deseja editar sua foto?'),
+          backgroundColor: (PrefsService.instance.cor == 1)
+              ? Color.fromARGB(255, 36, 23, 76)
+              : Colors.white,
+          title: Text(
+            'Editar Foto',
+            style: TextStyle(
+              color: (PrefsService.instance.cor == 1)
+                  ? Colors.white
+                  : Colors.black,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: Text(
+            'Deseja editar sua foto?',
+            style: TextStyle(
+              color: (PrefsService.instance.cor == 1)
+                  ? Colors.white
+                  : Colors.black,
+              fontSize: 16,
+            ),
+          ),
           actions: <Widget>[
             TextButton(
+              style: FilledButton.styleFrom(
+                foregroundColor: Color.fromARGB(255, 0, 106, 245),
+              ),
               onPressed: () => Navigator.of(context).pop(1),
               child: Text('Cancelar'),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Color.fromARGB(255, 0, 106, 245),
+                foregroundColor: Colors.white,
+              ),
               onPressed: () => Navigator.of(context).pop(2),
               child: Text('Editar'),
             ),
@@ -169,14 +195,40 @@ class _ConfiguracaoState extends State<Configuracao> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Deletar Foto'),
-          content: Text('Deseja realmente apagar sua foto?'),
+          backgroundColor: (PrefsService.instance.cor == 1)
+              ? Color.fromARGB(255, 36, 23, 76)
+              : Colors.white,
+          title: Text(
+            'Deletar Foto',
+            style: TextStyle(
+              color: (PrefsService.instance.cor == 1)
+                  ? Colors.white
+                  : Colors.black,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: Text(
+            'Deseja realmente apagar sua foto?',
+            style: TextStyle(
+              color: (PrefsService.instance.cor == 1)
+                  ? Colors.white
+                  : Colors.black,
+              fontSize: 16,
+            ),
+          ),
           actions: <Widget>[
             TextButton(
+              style: FilledButton.styleFrom(
+                foregroundColor: Color.fromARGB(255, 0, 106, 245),
+              ),
               onPressed: () => Navigator.of(context).pop(false),
               child: Text('Cancelar'),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Color.fromARGB(255, 0, 106, 245),
+                foregroundColor: Colors.white,
+              ),
               onPressed: () => Navigator.of(context).pop(true),
               child: Text('Apagar'),
             ),
@@ -227,6 +279,7 @@ class _ConfiguracaoState extends State<Configuracao> {
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   PopupMenuButton<String>(
+                                    color: cores['corDeFundo3'],
                                     iconColor: cores['corDeTexto'],
                                     position: PopupMenuPosition.under,
                                     onSelected: (String opcao) async {
@@ -249,50 +302,53 @@ class _ConfiguracaoState extends State<Configuracao> {
                                           break;
                                       }
                                     },
-                                    itemBuilder: (BuildContext context) =>
-                                        const [
-                                          PopupMenuItem<String>(
-                                            value: '1',
-                                            child: ListTile(
-                                              leading: Icon(Icons.edit),
-                                              title: Text('Editar Foto'),
-                                              contentPadding: EdgeInsets.zero,
+                                    itemBuilder: (BuildContext context) => [
+                                      PopupMenuItem<String>(
+                                        value: '1',
+                                        child: ListTile(
+                                          leading: Icon(
+                                            Icons.edit,
+                                            color: cores['corDeTexto'],
+                                          ),
+                                          title: Text(
+                                            'Editar Foto',
+                                            style: TextStyle(
+                                              color: cores['corDeTexto'],
                                             ),
                                           ),
-                                          PopupMenuItem<String>(
-                                            value: '2',
-                                            child: ListTile(
-                                              leading: Icon(
-                                                Icons.delete,
-                                                color: Colors.red,
-                                              ),
-                                              title: Text(
-                                                'Excluir Foto',
-                                                style: TextStyle(
-                                                  color: Colors.red,
-                                                ),
-                                              ),
-                                              contentPadding: EdgeInsets.zero,
-                                            ),
+                                          contentPadding: EdgeInsets.zero,
+                                        ),
+                                      ),
+                                      PopupMenuItem<String>(
+                                        value: '2',
+                                        child: ListTile(
+                                          leading: Icon(
+                                            Icons.delete,
+                                            color: Colors.red,
                                           ),
-                                          PopupMenuDivider(),
-                                          PopupMenuItem<String>(
-                                            value: '3',
-                                            child: ListTile(
-                                              leading: Icon(
-                                                Icons.delete,
-                                                color: Colors.red,
-                                              ),
-                                              title: Text(
-                                                'ClearAll',
-                                                style: TextStyle(
-                                                  color: Colors.red,
-                                                ),
-                                              ),
-                                              contentPadding: EdgeInsets.zero,
-                                            ),
+                                          title: Text(
+                                            'Excluir Foto',
+                                            style: TextStyle(color: Colors.red),
                                           ),
-                                        ],
+                                          contentPadding: EdgeInsets.zero,
+                                        ),
+                                      ),
+                                      PopupMenuDivider(),
+                                      PopupMenuItem<String>(
+                                        value: '3',
+                                        child: ListTile(
+                                          leading: Icon(
+                                            Icons.delete,
+                                            color: Colors.red,
+                                          ),
+                                          title: Text(
+                                            'ClearAll',
+                                            style: TextStyle(color: Colors.red),
+                                          ),
+                                          contentPadding: EdgeInsets.zero,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),

@@ -6,6 +6,7 @@ class Agendamento {
   final int servicoID;
   final int clienteID;
   final double? desconto;
+  bool concluido;
 
   Agendamento({
     required this.id,
@@ -13,6 +14,7 @@ class Agendamento {
     required this.servicoID,
     required this.clienteID,
     required this.desconto,
+    required this.concluido,
   });
 
   Map<String, dynamic> toMap() {
@@ -22,6 +24,7 @@ class Agendamento {
       'servicoID': servicoID,
       'clienteID': clienteID,
       'desconto': desconto,
+      'concluido': concluido,
     };
   }
 
@@ -32,6 +35,7 @@ class Agendamento {
       servicoID: map['servicoID'],
       clienteID: map['clienteID'] ?? 0,
       desconto: map['desconto'],
+      concluido: map['concluido'] ?? false,
     );
   }
 

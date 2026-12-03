@@ -14,7 +14,8 @@ import 'package:intl/intl.dart';
 
 class Criaagendamentopage extends StatefulWidget {
   final DateTime? data;
-  const new({this.data, super.key});
+  final int? idUser;
+  const new({this.data, this.idUser, super.key});
 
   @override
   State<Criaagendamentopage> createState() => _CriaagendamentopageState();
@@ -24,21 +25,39 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
   TextEditingController descontoController = TextEditingController();
   TextEditingController dateController = TextEditingController();
 
+  bool concluido = false;
+
+  DateTime? dataParaEnviar = DateTime.now();
+
   Future<void> selecionarData() async {
     DateTime? dataEscolhida = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: widget.data ?? DateTime.now(),
       firstDate: DateTime(1900),
       lastDate: DateTime(2100),
       locale: Locale('pt', 'BR'),
       currentDate: widget.data,
     );
 
-    if (dataEscolhida != null) {
-      setState(() {
-        dateController.text = DateFormat('dd/MM/yyyy').format(dataEscolhida);
-      });
-    }
+    if (dataEscolhida == null) return;
+
+    final TimeOfDay? horaSelecionada = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (horaSelecionada == null) return;
+
+    setState(() {
+      dateController.text = DateFormat('dd/MM/yyyy').format(dataEscolhida);
+      dataParaEnviar = DateTime(
+        dataEscolhida.year,
+        dataEscolhida.month,
+        dataEscolhida.day,
+        horaSelecionada.hour,
+        horaSelecionada.minute,
+      );
+    });
   }
 
   final formKey = GlobalKey<FormState>();
@@ -59,13 +78,16 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
       );
       return;
     }
+    if (dataParaEnviar == null) {
+      return;
+    }
     if (formKey.currentState!.validate()) {
-      String dataIso = dateController.text.split('/').reversed.join('-');
       bool resultado = await Agendacontroller.salvarAgendamentos(
-        DateTime.parse(dataIso),
-        idCliente,
+        dataParaEnviar!,
+        idCliente!,
         idServico,
         double.tryParse(descontoController.text),
+        concluido,
       );
 
       if (resultado) {
@@ -77,7 +99,9 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
         );
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => Home()),
+          MaterialPageRoute(
+            builder: (context) => Home(diaSugestao: dataParaEnviar),
+          ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -93,13 +117,19 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
   List<Cliente> listaClientes = [];
   List<Servico> listaServicos = [];
 
-  late int idCliente;
+  int? idCliente;
   late int idServico;
+
+  int? indiceCliente;
 
   bool carregando = true;
 
   Future<void> carregarDados() async {
     try {
+      dataParaEnviar = widget.data ?? DateTime.now();
+
+      idCliente = widget.idUser;
+
       dateController.text = (widget.data != null)
           ? DateFormat('dd/MM/yyyy').format(widget.data!)
           : '';
@@ -107,9 +137,27 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
           await Clientescontroller.carregarClientes(null);
       List<Servico> listaServicoNovo =
           await Servicoscontroller.carregarServicos(null);
+
+      int? indiceNovo;
+
+      if (widget.idUser != null) {
+        indiceNovo = listaClienteNovo.indexWhere(
+          (element) => element.id == widget.idUser,
+        );
+      }
+
+      if (widget.data != null) {
+        if (widget.data!.isBefore(DateTime.now())) {
+          setState(() {
+            concluido = true;
+          });
+        }
+      }
+
       setState(() {
         listaClientes = listaClienteNovo;
         listaServicos = listaServicoNovo;
+        indiceCliente = indiceNovo;
         carregando = false;
       });
     } catch (e) {
@@ -194,6 +242,36 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
                                 fontSize: 14,
                               ),
                             ),
+
+                            //Hora===========================================================
+                            SizedBox(height: 20),
+                            TextFormField(
+                              enabled: false,
+                              decoration: InputDecoration(
+                                labelText: 'Hora',
+                                disabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide(
+                                    color: (PrefsService.instance.cor == 1)
+                                        ? Colors.white70
+                                        : Colors.black87,
+                                  ),
+                                ),
+                                hintText: DateFormat('HH:mm')
+                                    .format(dataParaEnviar ?? DateTime.now()),
+                                hintStyle: TextStyle(
+                                  color: cores['corDeTexto'],
+                                ),
+                                floatingLabelBehavior:
+                                    FloatingLabelBehavior.always,
+                                labelStyle: TextStyle(
+                                  color: (PrefsService.instance.cor == 1)
+                                      ? Colors.white
+                                      : Colors.black,
+                                  fontSize: 18,
+                                ),
+                              ),
+                            ),
                             //===========================================================
 
                             //Cliente===========================================================
@@ -255,6 +333,9 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
                                   fontSize: 14,
                                 ),
 
+                                initialValue: (indiceCliente != null)
+                                    ? '${listaClientes[indiceCliente!].id}'
+                                    : null,
                                 isExpanded: true,
                                 items: listaClientes.map((Cliente cliente) {
                                   return DropdownMenuItem<String>(
@@ -366,6 +447,34 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
                               placeHolder2: '',
                               controller: descontoController,
                             ),
+
+                            //CheckBox===========================================================
+                            SizedBox(height: 20),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Checkbox(
+                                  activeColor: cores['corDeBotao'],
+                                  value: concluido,
+                                  onChanged: (bool? novoValor) {
+                                    setState(() {
+                                      concluido = novoValor ?? false;
+                                    });
+                                  },
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    'Marcar Como Conluida',
+                                    style: TextStyle(
+                                      color: cores['corDeTexto'],
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            //Enviar===========================================================
                             SizedBox(height: 20),
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(

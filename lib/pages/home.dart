@@ -15,7 +15,8 @@ import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class Home extends StatefulWidget {
-  const new({super.key});
+  final DateTime? diaSugestao;
+  const new({this.diaSugestao, super.key});
 
   @override
   State<Home> createState() => _HomeState();
@@ -24,6 +25,8 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   DateTime? diaSelecionado;
   DateTime diaFocado = DateTime.now();
+
+  late List<bool> listaCheckboxes;
 
   bool carregando = true;
 
@@ -34,6 +37,8 @@ class _HomeState extends State<Home> {
 
   Future<void> carregarDados() async {
     try {
+      diaSelecionado = widget.diaSugestao;
+
       List<Agendamento> agendamentoListaNovo =
           await Agendacontroller.listarAgendamento(
             (diaSelecionado ?? diaFocado),
@@ -46,6 +51,7 @@ class _HomeState extends State<Home> {
       List<Servico> servicoLista = await Servicoscontroller.carregarServicos(
         null,
       );
+      listaCheckboxes = agendamentoListaNovo.map((e) => e.concluido).toList();
       setState(() {
         listaServico = servicoLista;
         listaClientes = clienteLista;
@@ -233,6 +239,9 @@ class _HomeState extends State<Home> {
                                       diaSelecionadoVariavel,
                                     );
                                 setState(() {
+                                  listaCheckboxes = agendamentoListaNovo
+                                      .map((e) => e.concluido)
+                                      .toList();
                                   listaAgendamento = agendamentoListaNovo;
                                   diaSelecionado = diaSelecionadoVariavel;
                                 });
@@ -252,7 +261,7 @@ class _HomeState extends State<Home> {
                                 margin: const EdgeInsets.all(6.0),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: cores['corDeBotao'],
+                                  color: Colors.amber,
                                   shape: BoxShape.circle,
                                 ),
                                 child: Text(
@@ -308,8 +317,8 @@ class _HomeState extends State<Home> {
                             child: Icon(Icons.delete, color: Colors.white),
                           ),
                           child: GestureDetector(
-                            onTap: () {
-                              Navigator.push(
+                            onTap: () async {
+                              await Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => Agendadetalhadamente(
@@ -317,6 +326,13 @@ class _HomeState extends State<Home> {
                                   ),
                                 ),
                               );
+                              List<Agendamento> agendamentoListaNovo =
+                                  await Agendacontroller.listarAgendamento(
+                                    (diaSelecionado ?? diaFocado),
+                                  );
+                              setState(() {
+                                listaAgendamento = agendamentoListaNovo;
+                              });
                             },
                             child: Container(
                               width: double.infinity,
@@ -328,16 +344,41 @@ class _HomeState extends State<Home> {
                               ),
                               child: Row(
                                 children: [
+                                  Checkbox(
+                                    activeColor: cores['corDeBotao'],
+                                    value: listaCheckboxes[index],
+                                    onChanged: (bool? novoValor) async {
+                                      bool resultado =
+                                          await Agendacontroller.marcadorDeConcluido(
+                                            agendamento.id,
+                                          );
+                                      if (resultado) {
+                                        setState(() {
+                                          listaCheckboxes[index] =
+                                              novoValor ?? false;
+                                        });
+                                      } else {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text('Algo Deu Errado'),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
                                   Expanded(
                                     child: Text(
-                                      '${listaServico[indiceServico].nome} R\$${listaServico[indiceServico].preco.toStringAsFixed(2)} ${listaClientes[indiceCliente].nome}',
+                                      '${DateFormat('HH:mm').format(agendamento.dia)} ${listaServico[indiceServico].nome} ${(agendamento.desconto != null) ? 'R\$${(listaServico[indiceServico].preco - agendamento.desconto!).toStringAsFixed(2)}' : 'R\$${listaServico[indiceServico].preco.toStringAsFixed(2)}'} ${listaClientes[indiceCliente].nome}',
                                       style: TextStyle(
                                         color: cores['corDeTexto'],
                                         overflow: TextOverflow.ellipsis,
                                       ),
+                                      maxLines: 2,
                                     ),
                                   ),
-                                  Icon(Icons.edit, color: cores['corDeTexto']),
                                 ],
                               ),
                             ),

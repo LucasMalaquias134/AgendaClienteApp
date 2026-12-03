@@ -15,6 +15,8 @@ class Agendacontroller {
             element.dia.day == dia.day;
       }).toList();
 
+      agendamentoEspecifico.sort((a, b) => a.dia.compareTo(b.dia));
+
       return agendamentoEspecifico;
     } catch (e) {
       print(e);
@@ -26,6 +28,8 @@ class Agendacontroller {
     try {
       List<Agendamento> agendamentoLista =
           await LocalStorageService.carregarAgendamento();
+
+      agendamentoLista.sort((a, b) => a.dia.compareTo(b.dia));
 
       return agendamentoLista;
     } catch (e) {
@@ -39,6 +43,7 @@ class Agendacontroller {
     int idCliente,
     int idServico,
     double? desconto,
+    bool concluido,
   ) async {
     try {
       List<Agendamento> agendamentoLista =
@@ -49,6 +54,7 @@ class Agendacontroller {
         servicoID: idServico,
         clienteID: idCliente,
         desconto: desconto,
+        concluido: concluido,
       );
       agendamentoLista.add(agendamentoNovo);
       await LocalStorageService.salvarAgendamento(agendamentoLista);
@@ -97,6 +103,43 @@ class Agendacontroller {
     } catch (e) {
       print(e);
       return false;
+    }
+  }
+
+  static Future<bool> marcadorDeConcluido(int id) async {
+    try {
+      List<Agendamento> agendamentoLista =
+          await LocalStorageService.carregarAgendamento();
+
+      Agendamento agendamento = agendamentoLista.firstWhere(
+        (element) => element.id == id,
+      );
+
+      agendamento.concluido = !(agendamento.concluido);
+
+      await LocalStorageService.salvarAgendamento(agendamentoLista);
+      return true;
+    } catch (e) {
+      print(e);
+      return false;
+    }
+  }
+
+  static Future<List<Agendamento>> listarAgendasPorCliente(int id) async {
+    try {
+      List<Agendamento> agendamentoLista =
+          await LocalStorageService.carregarAgendamento();
+
+      List<Agendamento> clienteListaAgendas = agendamentoLista
+          .where((element) => element.clienteID == id)
+          .toList();
+
+      clienteListaAgendas.sort((a, b) => a.dia.compareTo(b.dia));
+
+      return clienteListaAgendas;
+    } catch (e) {
+      print(e);
+      return [];
     }
   }
 }
