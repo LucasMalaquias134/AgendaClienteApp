@@ -24,29 +24,23 @@ class Criaagendamentopage extends StatefulWidget {
 class _CriaagendamentopageState extends State<Criaagendamentopage> {
   TextEditingController descontoController = TextEditingController();
   TextEditingController dateController = TextEditingController();
+  TextEditingController horaController = TextEditingController();
 
   bool concluido = false;
 
-  DateTime? dataParaEnviar = DateTime.now();
+  DateTime dataParaEnviar = DateTime.now();
 
   Future<void> selecionarData() async {
     DateTime? dataEscolhida = await showDatePicker(
       context: context,
-      initialDate: widget.data ?? DateTime.now(),
+      initialDate: DateTime.now(),
       firstDate: DateTime(1900),
       lastDate: DateTime(2100),
       locale: Locale('pt', 'BR'),
-      currentDate: widget.data,
+      currentDate: DateTime.now(),
     );
 
     if (dataEscolhida == null) return;
-
-    final TimeOfDay? horaSelecionada = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-
-    if (horaSelecionada == null) return;
 
     setState(() {
       dateController.text = DateFormat('dd/MM/yyyy').format(dataEscolhida);
@@ -54,6 +48,30 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
         dataEscolhida.year,
         dataEscolhida.month,
         dataEscolhida.day,
+        dataParaEnviar.hour,
+        dataParaEnviar.minute,
+      );
+    });
+  }
+
+  Future<void> selecionarHora() async {
+    final TimeOfDay? horaSelecionada = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (horaSelecionada == null) {
+      return;
+    }
+
+    setState(() {
+      horaController.text = DateFormat(
+        'HH:mm',
+      ).format(DateTime(0, 0, 0, horaSelecionada.hour, horaSelecionada.minute));
+      dataParaEnviar = DateTime(
+        dataParaEnviar.year,
+        dataParaEnviar.month,
+        dataParaEnviar.day,
         horaSelecionada.hour,
         horaSelecionada.minute,
       );
@@ -78,12 +96,9 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
       );
       return;
     }
-    if (dataParaEnviar == null) {
-      return;
-    }
     if (formKey.currentState!.validate()) {
       bool resultado = await Agendacontroller.salvarAgendamentos(
-        dataParaEnviar!,
+        dataParaEnviar,
         idCliente!,
         idServico,
         double.tryParse(descontoController.text),
@@ -126,13 +141,23 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
 
   Future<void> carregarDados() async {
     try {
-      dataParaEnviar = widget.data ?? DateTime.now();
+      dataParaEnviar = (widget.data != null)
+          ? DateTime(
+              widget.data!.year,
+              widget.data!.month,
+              widget.data!.day,
+              DateTime.now().hour,
+              DateTime.now().minute,
+            )
+          : DateTime.now();
 
       idCliente = widget.idUser;
 
       dateController.text = (widget.data != null)
           ? DateFormat('dd/MM/yyyy').format(widget.data!)
-          : '';
+          : DateFormat('dd/MM/yyyy').format(DateTime.now());
+      horaController.text = DateFormat('HH:mm').format(DateTime.now());
+
       List<Cliente> listaClienteNovo =
           await Clientescontroller.carregarClientes(null);
       List<Servico> listaServicoNovo =
@@ -246,30 +271,41 @@ class _CriaagendamentopageState extends State<Criaagendamentopage> {
                             //Hora===========================================================
                             SizedBox(height: 20),
                             TextFormField(
-                              enabled: false,
+                              controller: horaController,
+                              readOnly: true,
+                              onTap: selecionarHora,
                               decoration: InputDecoration(
-                                labelText: 'Hora',
-                                disabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                  borderSide: BorderSide(
-                                    color: (PrefsService.instance.cor == 1)
-                                        ? Colors.white70
-                                        : Colors.black87,
-                                  ),
-                                ),
-                                hintText: DateFormat('HH:mm')
-                                    .format(dataParaEnviar ?? DateTime.now()),
-                                hintStyle: TextStyle(
+                                labelText: 'Selecione a Hora',
+                                hintText: 'HH/mm',
+                                suffixIcon: Icon(
+                                  Icons.timer_outlined,
                                   color: cores['corDeTexto'],
                                 ),
-                                floatingLabelBehavior:
-                                    FloatingLabelBehavior.always,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
                                 labelStyle: TextStyle(
                                   color: (PrefsService.instance.cor == 1)
                                       ? Colors.white
                                       : Colors.black,
                                   fontSize: 18,
                                 ),
+                                hintStyle: TextStyle(
+                                  color: (PrefsService.instance.cor == 1)
+                                      ? Colors.white
+                                      : Colors.black,
+                                  fontSize: 14,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide(color: Colors.indigo),
+                                ),
+                              ),
+                              style: TextStyle(
+                                color: (PrefsService.instance.cor == 1)
+                                    ? Colors.white
+                                    : Colors.black,
+                                fontSize: 14,
                               ),
                             ),
                             //===========================================================

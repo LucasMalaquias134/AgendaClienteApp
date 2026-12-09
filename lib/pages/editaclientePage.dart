@@ -42,6 +42,8 @@ class _EditaclientepageState extends State<Editaclientepage> {
     listaDias = agendamentoListaNovo
         .map((e) => DateTime(e.dia.year, e.dia.month, e.dia.day))
         .toSet()
+        .toList()
+        .reversed
         .toList();
     setState(() {
       listaAgendamento = agendamentoListaNovo;
@@ -479,6 +481,7 @@ class _EditaclientepageState extends State<Editaclientepage> {
                                   },
                                   onDismissed: (direction) {
                                     setState(() {
+                                      DateTime dia = listaPorDia[index].dia;
                                       int idAgenda = listaPorDia[index].id;
                                       int indexGeral = listaAgendamento
                                           .indexWhere(
@@ -486,6 +489,12 @@ class _EditaclientepageState extends State<Editaclientepage> {
                                           );
                                       listaPorDia.removeAt(index);
                                       listaAgendamento.removeAt(indexGeral);
+                                      if (listaPorDia.isEmpty) {
+                                        int indexData = listaDias.indexWhere(
+                                          (element) => isSameDay(element, dia),
+                                        );
+                                        listaDias.removeAt(indexData);
+                                      }
                                     });
                                   },
                                 );
@@ -503,94 +512,3 @@ class _EditaclientepageState extends State<Editaclientepage> {
     );
   }
 }
-/**Expanded(
-                      child: ListView.builder(
-                        itemCount: listaAgendamento.length,
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        itemBuilder: (BuildContext context, index) {
-                          final agendamento = listaAgendamento[index];
-                          final int indiceServico = listaServico.indexWhere(
-                            (item) =>
-                                item.id == listaAgendamento[index].servicoID,
-                          );
-                          return Dismissible(
-                            key: ValueKey(agendamento.id),
-                            background: Container(
-                              color: Colors.red,
-                              alignment: Alignment.centerLeft,
-                              padding: EdgeInsets.only(left: 20),
-                              child: Icon(Icons.delete, color: Colors.white),
-                            ),
-                            child: GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => Agendadetalhadamente(
-                                      agendamento: agendamento,
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                width: double.infinity,
-                                margin: EdgeInsets.all(5),
-                                padding: const EdgeInsets.all(15),
-                                decoration: BoxDecoration(
-                                  color: cores['corDeFundo2'],
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Checkbox(
-                                      value: listaCheckboxes[index],
-                                      onChanged: (bool? novoValor) async {
-                                        bool resultado =
-                                            await Agendacontroller.marcadorDeConcluido(
-                                              agendamento.id,
-                                            );
-                                        if (resultado) {
-                                          setState(() {
-                                            listaCheckboxes[index] =
-                                                novoValor ?? false;
-                                          });
-                                        } else {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text('Algo Deu Errado'),
-                                              backgroundColor: Colors.red,
-                                            ),
-                                          );
-                                        }
-                                      },
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        '${DateFormat('HH:mm').format(agendamento.dia)} ${listaServico[indiceServico].nome} ${(agendamento.desconto != null) ? 'R\$${(listaServico[indiceServico].preco - agendamento.desconto!).toStringAsFixed(2)}' : 'R\$${listaServico[indiceServico].preco.toStringAsFixed(2)}'} ${widget.cliente.nome}',
-                                        style: TextStyle(
-                                          color: cores['corDeTexto'],
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        maxLines: 2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            confirmDismiss: (direction) async {
-                              bool resultado = await enviar2(agendamento.id);
-                              return resultado;
-                            },
-                            onDismissed: (direction) {
-                              setState(() {
-                                listaAgendamento.removeAt(index);
-                              });
-                            },
-                          );
-                        },
-                      ),
-                    ), */

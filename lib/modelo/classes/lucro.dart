@@ -2,17 +2,17 @@ import 'dart:convert';
 
 class Lucro {
   final int id;
+  final DateTime dia;
   final String nome;
   final String? descricao;
-  final int preco;
-  final int saldoID;
+  final double preco;
 
   Lucro({
     required this.id,
+    required this.dia,
     required this.nome,
     required this.descricao,
     required this.preco,
-    required this.saldoID,
   });
 
   Map<String, dynamic> toMap() {
@@ -21,17 +21,17 @@ class Lucro {
       'nome': nome,
       'descricao': descricao,
       'preco': preco,
-      'saldoID': saldoID,
+      'dia': dia.toIso8601String(),
     };
   }
 
   factory Lucro.fromMap(Map<String, dynamic> map) {
     return Lucro(
       id: map['id'] ?? 0,
+      dia: map['dia'] != null ? DateTime.parse(map['dia']) : DateTime.now(),
       nome: map['nome'] ?? '',
       descricao: map['descricao'],
       preco: map['preco'] ?? 0,
-      saldoID: map['saldoID'] ?? 0,
     );
   }
 

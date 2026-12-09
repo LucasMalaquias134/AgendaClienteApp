@@ -3,18 +3,18 @@ import 'dart:convert';
 class Saldo {
   final int id;
   final DateTime dia;
-  final int saldo;
+  double saldo;
 
   Saldo({required this.id, required this.dia, required this.saldo});
 
   Map<String, dynamic> toMap() {
-    return {'id': id, 'dia': dia, 'saldo': saldo};
+    return {'id': id, 'dia': dia.toIso8601String(), 'saldo': saldo};
   }
 
   factory Saldo.fromMap(Map<String, dynamic> map) {
     return Saldo(
       id: map['id'] ?? 0,
-      dia: map['dia'] ?? DateTime.now(),
+      dia: map['dia'] != null ? DateTime.parse(map['dia']) : DateTime.now(),
       saldo: map['saldo'] ?? 0,
     );
   }
