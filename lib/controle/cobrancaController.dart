@@ -190,7 +190,7 @@ class Cobrancacontroller {
             bool resultado = !listaLucro.any(
               (element2) =>
                   isSameDay(element2.dia, element.diaSerPago[i]) &&
-                  element2.criadoPorCobranca == true,
+                  element2.criadoPorCobranca == element.id,
             );
 
             if (resultado) {
@@ -199,7 +199,7 @@ class Cobrancacontroller {
                 element.nome,
                 'Lucro Criado por Cobrança,Cobrança: ${element.nome}',
                 element.preco / element.parcelas,
-                true,
+                element.id,
               );
               if (resultado2) {
                 element.parcelasPagas++;
@@ -213,7 +213,7 @@ class Cobrancacontroller {
           await Cobrancacontroller.apagaAutomatico();
       await LocalStorageService.salvarCobranca(listaCobrancaNova);
     } catch (e) {
-      print(e);
+      print('olaaa to aqui olha automatico $e');
       return;
     }
   }

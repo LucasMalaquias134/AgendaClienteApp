@@ -91,7 +91,10 @@ class _DrawergeralState extends State<Drawergeral> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('Versão 1.0', style: TextStyle(color: cores['corDeTexto'])),
+              Text(
+                'Versão 1.0.1',
+                style: TextStyle(color: cores['corDeTexto']),
+              ),
             ],
           ),
         ],

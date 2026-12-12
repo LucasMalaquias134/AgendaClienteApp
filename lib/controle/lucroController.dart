@@ -40,7 +40,7 @@ class Lucrocontroller {
     String nome,
     String? desc,
     double preco,
-    bool? eCriadoPorCobranca,
+    int? eCriadoPorCobranca,
   ) async {
     try {
       List<Lucro> listaDeLucro = await LocalStorageService.carregarLucros();

@@ -497,28 +497,24 @@ class _SaldopageState extends State<Saldopage> {
                                           showTitles: true,
                                           reservedSize: 45,
                                           getTitlesWidget: (value, meta) {
-                                            if (value == meta.max ||
-                                                value == meta.min) {
+                                            double limiteSuperior =
+                                                meta.min +
+                                                (meta.max - meta.min) * 0.9;
+
+                                            if (value > limiteSuperior) {
                                               return const SizedBox.shrink();
                                             }
-                                            if (value <
-                                                (obterMaiorY(listaFlSpots) -
-                                                    obterMenorY(
-                                                      listaFlSpots,
-                                                    ))) {
-                                              return Center(
-                                                child: Text(
-                                                  '$value',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: cores['corDeTexto'],
-                                                  ),
-                                                  maxLines: 1,
-                                                  softWrap: false,
+                                            return Center(
+                                              child: Text(
+                                                '$value',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: cores['corDeTexto'],
                                                 ),
-                                              );
-                                            }
-                                            return const Text('');
+                                                maxLines: 1,
+                                                softWrap: false,
+                                              ),
+                                            );
                                           },
                                         ),
                                       ),

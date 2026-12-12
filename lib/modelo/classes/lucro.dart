@@ -6,7 +6,7 @@ class Lucro {
   final String nome;
   final String? descricao;
   final double preco;
-  final bool? criadoPorCobranca;
+  final int? criadoPorCobranca;
 
   Lucro({
     required this.id,
