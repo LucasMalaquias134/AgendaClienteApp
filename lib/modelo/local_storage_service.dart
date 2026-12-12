@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:agendacliente/modelo/classes/agendamento.dart';
 import 'package:agendacliente/modelo/classes/clientes.dart';
+import 'package:agendacliente/modelo/classes/cobranca.dart';
 import 'package:agendacliente/modelo/classes/lucro.dart';
 import 'package:agendacliente/modelo/classes/password.dart';
 import 'package:agendacliente/modelo/classes/prejuizo.dart';
@@ -19,17 +20,18 @@ class LocalStorageService {
   static const String LISTA_LUCRO = 'lista_lucro';
   static const String LISTA_CLIENTES = 'lista_clientes';
   static const String LISTA_AGENDAMENTO = 'lista_agendamento';
+  static const String LISTA_COBRANCA = 'lista_cobranca';
 
-  static Future<bool> clearAll() async {
-    try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      bool resultado = await prefs.clear();
-      return resultado;
-    } catch (e) {
-      print(e);
-      return false;
-    }
-  }
+  // static Future<bool> clearAll() async {
+  //   try {
+  //     final SharedPreferences prefs = await SharedPreferences.getInstance();
+  //     bool resultado = await prefs.clear();
+  //     return resultado;
+  //   } catch (e) {
+  //     print(e);
+  //     return false;
+  //   }
+  // }
 
   //===Recurso do usuario==========================================================================
   static Future<void> salvarUsuario(User usuario) async {
@@ -168,5 +170,21 @@ class LocalStorageService {
     if (listaJson == null) return [];
 
     return Agendamento.decode(listaJson);
+  }
+
+  //===Recurso do Cobranca==========================================================================
+  static Future<void> salvarCobranca(List<Cobranca> lista) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String encodedData = Cobranca.encode(lista);
+    await prefs.setString(LISTA_COBRANCA, encodedData);
+  }
+
+  static Future<List<Cobranca>> carregarCobranca() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? listaJson = prefs.getString(LISTA_COBRANCA);
+
+    if (listaJson == null) return [];
+
+    return Cobranca.decode(listaJson);
   }
 }

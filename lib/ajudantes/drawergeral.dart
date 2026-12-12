@@ -1,6 +1,7 @@
 import 'package:agendacliente/ajudantes/cores.dart';
 import 'package:agendacliente/modelo/singleton.dart';
 import 'package:agendacliente/pages/clientesPage.dart';
+import 'package:agendacliente/pages/cobrancaPage.dart';
 import 'package:agendacliente/pages/configuracao.dart';
 import 'package:agendacliente/pages/home.dart';
 import 'package:agendacliente/pages/saldoPage.dart';
@@ -71,11 +72,27 @@ class _DrawergeralState extends State<Drawergeral> {
           SizedBox(height: 25),
           ajudaRapida(
             titulo: Text(
+              'Cobranças',
+              style: TextStyle(color: cores['corDeTexto']),
+            ),
+            widgeta: Cobrancapage(),
+            icone: Icon(Icons.timer, color: cores['corDeTexto']),
+          ),
+          SizedBox(height: 40),
+          ajudaRapida(
+            titulo: Text(
               'Configurações',
               style: TextStyle(color: cores['corDeTexto']),
             ),
             widgeta: Configuracao(),
             icone: Icon(Icons.settings, color: cores['corDeTexto']),
+          ),
+          SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('Versão 1.0', style: TextStyle(color: cores['corDeTexto'])),
+            ],
           ),
         ],
       ),

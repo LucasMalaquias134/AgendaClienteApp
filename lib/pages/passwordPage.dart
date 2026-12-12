@@ -52,37 +52,37 @@ class Passwordpage extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: EdgeInsetsGeometry.all(15),
-          child: Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: cores['corDeFundo2'],
-              borderRadius: BorderRadius.circular(15),
-            ),
-            height: 200,
+          child: Form(
+            key: formKey,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Form(
-                  key: formKey,
+                Container(
+                  padding: EdgeInsets.all(15),
+                  decoration: BoxDecoration(
+                    color: cores['corDeFundo2'],
+                    borderRadius: BorderRadius.all(Radius.circular(15)),
+                  ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(
-                          Icons.lock,
-                          color: cores['corDeTexto'],
-                          size: 30,
-                        ),
-                        title: Text(
-                          "Insira sua Senha",
-                          style: TextStyle(
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.lock,
                             color: cores['corDeTexto'],
-                            fontSize: 25,
+                            size: 30,
                           ),
-                        ),
+                          Text(
+                            "Insira sua Senha",
+                            style: TextStyle(
+                              color: cores['corDeTexto'],
+                              fontSize: 25,
+                            ),
+                          ),
+                        ],
                       ),
+                      SizedBox(height: 10),
                       Textfieldajudante(
                         temaEscuro: (PrefsService.instance.cor == 1)
                             ? false

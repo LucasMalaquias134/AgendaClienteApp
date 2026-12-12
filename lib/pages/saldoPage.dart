@@ -240,8 +240,9 @@ class _SaldopageState extends State<Saldopage> {
           ),
           content: SizedBox(
             width: double.infinity,
-            height: 200,
-            child: ListView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Nome',
@@ -428,147 +429,172 @@ class _SaldopageState extends State<Saldopage> {
                             fontSize: 18,
                           ),
                         ),
+                        Divider(),
                         Container(
                           width: double.infinity,
-                          height: 400,
-                          padding: EdgeInsets.only(right: 20, top: 20),
+                          height: (listaFlSpots.length < 2) ? null : 400,
+                          padding: (listaFlSpots.length < 2)
+                              ? EdgeInsets.all(10)
+                              : EdgeInsets.only(right: 20, top: 20),
                           alignment: Alignment.center,
-                          child: LineChart(
-                            LineChartData(
-                              gridData: FlGridData(
-                                show: true,
-                                drawVerticalLine: false,
-                                getDrawingHorizontalLine: (value) => FlLine(
-                                  color: Colors.grey.withAlpha(100),
-                                  strokeWidth: 1,
-                                ),
-                              ),
-                              titlesData: FlTitlesData(
-                                topTitles: AxisTitles(
-                                  sideTitles: SideTitles(showTitles: false),
-                                ),
-                                rightTitles: AxisTitles(
-                                  sideTitles: SideTitles(showTitles: false),
-                                ),
-                                bottomTitles: AxisTitles(
-                                  sideTitles: SideTitles(
-                                    showTitles: true,
-                                    reservedSize: 45,
-                                    interval: 1,
-                                    getTitlesWidget: (value, meta) {
-                                      if (value.toInt() >= 0 &&
-                                          value.toInt() < dias.length) {
-                                        return RotatedBox(
-                                          quarterTurns: 3,
-                                          child: Text(
-                                            dias[value.toInt()],
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: cores['corDeTexto'],
-                                            ),
-                                            maxLines: 1,
-                                            softWrap: false,
+                          child: (listaFlSpots.length < 2)
+                              ? Text(
+                                  'Não há dados salvo o suficiente nesse período de tempo selecionado!',
+                                  style: TextStyle(
+                                    color: cores['corDeTexto'],
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )
+                              : LineChart(
+                                  LineChartData(
+                                    gridData: FlGridData(
+                                      show: true,
+                                      drawVerticalLine: false,
+                                      getDrawingHorizontalLine: (value) =>
+                                          FlLine(
+                                            color: Colors.grey.withAlpha(100),
+                                            strokeWidth: 1,
                                           ),
-                                        );
-                                      }
-                                      return const Text('');
-                                    },
-                                  ),
-                                ),
-                                leftTitles: AxisTitles(
-                                  sideTitles: SideTitles(
-                                    showTitles: true,
-                                    reservedSize: 45,
-                                    getTitlesWidget: (value, meta) {
-                                      if (value == meta.max ||
-                                          value == meta.min) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      if (value <
-                                          (obterMaiorY(listaFlSpots) -
-                                              obterMenorY(listaFlSpots))) {
-                                        return Center(
-                                          child: Text(
-                                            '$value',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: cores['corDeTexto'],
-                                            ),
-                                            maxLines: 1,
-                                            softWrap: false,
-                                          ),
-                                        );
-                                      }
-                                      return const Text('');
-                                    },
-                                  ),
-                                ),
-                              ),
-                              lineTouchData: LineTouchData(
-                                enabled: true,
-                                touchTooltipData: LineTouchTooltipData(
-                                  getTooltipColor: (touchedSpot) =>
-                                      Colors.blueAccent,
-                                  tooltipBorderRadius: BorderRadius.all(
-                                    Radius.circular(12),
-                                  ),
-                                  getTooltipItems:
-                                      (List<LineBarSpot> touchedBarSpots) {
-                                        return touchedBarSpots.map((barSpot) {
-                                          return LineTooltipItem(
-                                            barSpot.y.toStringAsFixed(2),
-                                            const TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          );
-                                        }).toList();
-                                      },
-                                ),
-                              ),
-
-                              borderData: FlBorderData(
-                                show: true,
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: Colors.grey.withAlpha(200),
-                                  ),
-                                  left: BorderSide(
-                                    color: Colors.grey.withAlpha(200),
-                                  ),
-                                ),
-                              ),
-                              minX: 0,
-                              maxX: (double.parse('${dias.length}') - 1),
-                              minY: obterMenorY(listaFlSpots),
-                              maxY: obterMaiorY(listaFlSpots),
-                              clipData: const FlClipData.all(),
-                              lineBarsData: [
-                                LineChartBarData(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [Colors.blueAccent, Colors.purple],
-                                  ),
-                                  spots: listaFlSpots,
-                                  isCurved: true,
-                                  barWidth: 1,
-                                  dotData: FlDotData(show: false),
-                                  belowBarData: BarAreaData(
-                                    show: true,
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.blueAccent.withAlpha(100),
-                                        Colors.purple.withAlpha(100),
-                                      ],
                                     ),
+                                    titlesData: FlTitlesData(
+                                      topTitles: AxisTitles(
+                                        sideTitles: SideTitles(
+                                          showTitles: false,
+                                        ),
+                                      ),
+                                      rightTitles: AxisTitles(
+                                        sideTitles: SideTitles(
+                                          showTitles: false,
+                                        ),
+                                      ),
+                                      bottomTitles: AxisTitles(
+                                        sideTitles: SideTitles(
+                                          showTitles: true,
+                                          reservedSize: 45,
+                                          interval: 1,
+                                          getTitlesWidget: (value, meta) {
+                                            if (value.toInt() >= 0 &&
+                                                value.toInt() < dias.length) {
+                                              return RotatedBox(
+                                                quarterTurns: 3,
+                                                child: Text(
+                                                  dias[value.toInt()],
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: cores['corDeTexto'],
+                                                  ),
+                                                  maxLines: 1,
+                                                  softWrap: false,
+                                                ),
+                                              );
+                                            }
+                                            return const Text('');
+                                          },
+                                        ),
+                                      ),
+                                      leftTitles: AxisTitles(
+                                        sideTitles: SideTitles(
+                                          showTitles: true,
+                                          reservedSize: 45,
+                                          getTitlesWidget: (value, meta) {
+                                            if (value == meta.max ||
+                                                value == meta.min) {
+                                              return const SizedBox.shrink();
+                                            }
+                                            if (value <
+                                                (obterMaiorY(listaFlSpots) -
+                                                    obterMenorY(
+                                                      listaFlSpots,
+                                                    ))) {
+                                              return Center(
+                                                child: Text(
+                                                  '$value',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: cores['corDeTexto'],
+                                                  ),
+                                                  maxLines: 1,
+                                                  softWrap: false,
+                                                ),
+                                              );
+                                            }
+                                            return const Text('');
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                    lineTouchData: LineTouchData(
+                                      enabled: true,
+                                      touchTooltipData: LineTouchTooltipData(
+                                        getTooltipColor: (touchedSpot) =>
+                                            Colors.blueAccent,
+                                        tooltipBorderRadius: BorderRadius.all(
+                                          Radius.circular(12),
+                                        ),
+                                        getTooltipItems:
+                                            (
+                                              List<LineBarSpot> touchedBarSpots,
+                                            ) {
+                                              return touchedBarSpots.map((
+                                                barSpot,
+                                              ) {
+                                                return LineTooltipItem(
+                                                  barSpot.y.toStringAsFixed(2),
+                                                  const TextStyle(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                );
+                                              }).toList();
+                                            },
+                                      ),
+                                    ),
+
+                                    borderData: FlBorderData(
+                                      show: true,
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: Colors.grey.withAlpha(200),
+                                        ),
+                                        left: BorderSide(
+                                          color: Colors.grey.withAlpha(200),
+                                        ),
+                                      ),
+                                    ),
+                                    minX: 0,
+                                    maxX: (double.parse('${dias.length}') - 1),
+                                    minY: obterMenorY(listaFlSpots),
+                                    maxY: obterMaiorY(listaFlSpots),
+                                    clipData: const FlClipData.all(),
+                                    lineBarsData: [
+                                      LineChartBarData(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Colors.blueAccent,
+                                            Colors.purple,
+                                          ],
+                                        ),
+                                        spots: listaFlSpots,
+                                        isCurved: true,
+                                        barWidth: 1,
+                                        dotData: FlDotData(show: false),
+                                        belowBarData: BarAreaData(
+                                          show: true,
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              Colors.blueAccent.withAlpha(100),
+                                              Colors.purple.withAlpha(100),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
                         ),
                       ],
                     ),

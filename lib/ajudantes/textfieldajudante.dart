@@ -16,6 +16,7 @@ class Textfieldajudante extends StatelessWidget {
   final bool? temRadius;
   final double? radius;
   final Color? backgroundCor;
+  final bool? eIntOuDouble;
 
   const Textfieldajudante({
     super.key,
@@ -33,6 +34,7 @@ class Textfieldajudante extends StatelessWidget {
     this.temRadius,
     this.radius,
     this.backgroundCor,
+    this.eIntOuDouble,
   });
 
   @override
@@ -90,12 +92,14 @@ class Textfieldajudante extends StatelessWidget {
                 ),
               ),
               cursorColor: Colors.indigo,
-              keyboardType: const TextInputType.numberWithOptions(
+              keyboardType: TextInputType.numberWithOptions(
                 signed: false,
-                decimal: true,
+                decimal: eIntOuDouble ?? true,
               ),
               inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+[.]?\d*')),
+                (eIntOuDouble ?? true)
+                    ? FilteringTextInputFormatter.allow(RegExp(r'^\d+[.]?\d*')) //se der ruim tente r'^\d*[.,]?\d*' ---->E tente isso----> double valor = double.tryParse(controller.text.replaceAll(',', '.')) ?? 0.0;
+                    : FilteringTextInputFormatter.allow(RegExp(r'^\d*$')),
               ],
               obscureText: eSenha == null ? false : true,
               controller: controller,

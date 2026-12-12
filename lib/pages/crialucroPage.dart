@@ -97,6 +97,7 @@ class _CrialucropageState extends State<Crialucropage> {
         nomeController.text,
         descController.text,
         double.parse(precoController.text),
+        null,
       );
 
       if (resultado) {

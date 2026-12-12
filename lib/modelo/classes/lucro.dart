@@ -6,6 +6,7 @@ class Lucro {
   final String nome;
   final String? descricao;
   final double preco;
+  final bool? criadoPorCobranca;
 
   Lucro({
     required this.id,
@@ -13,6 +14,7 @@ class Lucro {
     required this.nome,
     required this.descricao,
     required this.preco,
+    this.criadoPorCobranca,
   });
 
   Map<String, dynamic> toMap() {
@@ -22,6 +24,7 @@ class Lucro {
       'descricao': descricao,
       'preco': preco,
       'dia': dia.toIso8601String(),
+      'criadoPorCobranca': criadoPorCobranca,
     };
   }
 
@@ -32,6 +35,7 @@ class Lucro {
       nome: map['nome'] ?? '',
       descricao: map['descricao'],
       preco: map['preco'] ?? 0,
+      criadoPorCobranca: map['criadoPorCobranca'],
     );
   }
 

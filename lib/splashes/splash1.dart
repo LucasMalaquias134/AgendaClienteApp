@@ -1,4 +1,5 @@
 import 'package:agendacliente/ajudantes/cores.dart';
+import 'package:agendacliente/controle/cobrancaController.dart';
 import 'package:agendacliente/controle/passwordcontroller.dart';
 import 'package:agendacliente/modelo/singleton.dart';
 import 'package:agendacliente/pages/home.dart';
@@ -22,6 +23,7 @@ class _Splash1State extends State<Splash1> {
   Future<void> espera() async {
     bool resultado = await esperaPrincipal();
     await PrefsService.instance.init();
+    await Cobrancacontroller.olharOsAutomatico();
 
     if (resultado) {
       Navigator.pushReplacement(

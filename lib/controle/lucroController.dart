@@ -40,6 +40,7 @@ class Lucrocontroller {
     String nome,
     String? desc,
     double preco,
+    bool? eCriadoPorCobranca,
   ) async {
     try {
       List<Lucro> listaDeLucro = await LocalStorageService.carregarLucros();
@@ -50,6 +51,7 @@ class Lucrocontroller {
         nome: nome,
         descricao: desc,
         preco: preco,
+        criadoPorCobranca: eCriadoPorCobranca,
       );
 
       bool resultado = await Saldocontroller.escutadorDeCriacao(
